@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ervas de Deus que Cura</title>
+    <meta name="theme-color" content="#4CAF50">
+    
+    <style>
+        /* INÍCIO DO CSS */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4fcf4; /* Fundo Clarinho */
+            color: #333;
+        }
+
+        header {
+            background-color: #4CAF50; /* Verde Principal */
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        #header-title {
+            margin: 0;
+            font-size: 1.4em;
+        }
+
+        #back-button {
+            background: none;
+            border: 1px solid white;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        main {
+            padding: 20px;
+            min-height: 70vh;
+        }
+
+        /* Estilo do Menu Principal (Grid) */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .menu-item {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .menu-item-icon {
+            font-size: 2em;
+            color: #795548; /* Marrom para Ícones */
+            margin-bottom: 5px;
+        }
+
+        /* Estilo da Tela de Detalhes da Planta */
+        .plant-detail h3 {
+            color: #4CAF50;
+            border-bottom: 2px solid #a5d6a7;
+            padding-bottom: 5px;
+            margin-top: 20px;
+        }
+
+        .plant-detail img {
+            width: 100%;
+            max-height: 250px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .disclaimer-box {
+            background-color: #fffde7;
+            border-left: 5px solid #ffeb3b;
+            padding: 15px;
+            margin: 20px 0;
+            font-style: italic;
+        }
+
+        /* Botões de Ação na Tela de Detalhes */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        .favorite-btn { background-color: #ff9800; color: white; }
+        .favorite-btn.active { background-color: #f44336; } /* Coração cheio */
+        .pdf-btn { background-color: #03A9F4; color: white; }
+        .search-btn { background-color: #795548; color: white; }
+
+        /* Estilo do Rodapé */
+        footer {
+            text-align: center;
+            padding: 15px;
+            background-color: #333;
+            color: #eee;
+            font-size: 0.8em;
+            margin-top: 30px;
+        }
+
+        .medical-disclaimer {
+            color: #ffcc80;
+            font-weight: bold;
+        }
+
+        /* Campo de Busca */
+        #search-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        
+        /* Lista de Plantas (Categorias e Favoritos) */
+        .plant-list li { 
+            list-style: none; 
+            padding: 10px; 
+            border-bottom: 1px solid #eee; 
+            cursor: pointer; 
+            background: white; 
+            margin-bottom: 5px; 
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Tela de Doação */
+        .donation-box {
+            background-color: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .donation-box h3 {
+            color: #388e3c;
+        }
+        .pix-key {
+            background-color: white;
+            padding: 10px;
+            border: 1px dashed #4CAF50;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 10px 0;
+            font-size: 1.1em;
+            display: inline-block;
+            word-break: break-all;
+        }
+        /* FIM DO CSS */
+    </style>
+</head>
+<body>
+    <header>
+        <h1 id="header-title">Ervas de Deus que Cura</h1>
+        <button id="back-button" style="display: none;">← Voltar</button>
+    </header>
+    
+    <main id="app-content">
+        </main>
+
+    <footer>
+        <p>Direitos autorais: Lindaerson Araújo</p>
+        <p class="medical-disclaimer">⚠️ Este app é educativo e **não substitui atendimento médico**.</p>
+    </footer>
+
+    <script>
+        /* INÍCIO DO JAVASCRIPT CORRIGIDO */
+
+        // 1. DADOS - O Banco de Dados Interno das Plantas (COMPLETO)
+        const plantData = [
+            {
+                id: 1, name: "Graviola", scientific: "Annona muricata", category: "Chá",
+                benefits: "Rica em antioxidantes, historicamente usada para inflamações e como suporte imunológico. Estudos apontam potencial em diversas áreas.",
+                preparation: "Chá: Ferva 5 a 10 folhas secas em 1 litro de água. Beba 2-3 xícaras por dia.",
+                indications: "Suporte Imunológico, Anti-inflamatório.",
+                image: "https://via.placeholder.com/400x250?text=Graviola",
+                reference: "Estudo sobre fitoquímicos da Annona muricata (2018)."
+            },
+            {
+                id: 2, name: "Moringa", scientific: "Moringa oleifera", category: "Infusão",
+                benefits: "Conhecida como a 'Árvore Milagrosa', é rica em vitaminas, minerais e proteínas. Potente nutritivo e energético natural.",
+                preparation: "Infusão: Use 1 colher de chá de folhas secas para uma xícara de água quente. Deixe em infusão por 5-10 minutos.",
+                indications: "Desnutrição, Energia, Suplementação Vitamínica.",
+                image: "https://via.placeholder.com/400x250?text=Moringa",
+                reference: "Revisão sobre o valor nutricional da Moringa oleifera (2020)."
+            },
+            {
+                id: 3, name: "Orégano", scientific: "Origanum vulgare", category: "Tintura",
+                benefits: "Excelente fonte de Carvacrol e Timol, compostos com forte ação antimicrobiana e antifúngica natural.",
+                preparation: "Tintura: Macere 20g de folhas frescas em 100ml de álcool 70% por 14 dias. Coe e use 20 gotas diluídas em água 3x ao dia.",
+                indications: "Infecções Fúngicas e Bacterianas, Digestivo.",
+                image: "https://via.placeholder.com/400x250?text=Oregano",
+                reference: "Pesquisa sobre a atividade antimicrobiana do óleo essencial de Origanum vulgare (2019)."
+            },
+            {
+                id: 4, name: "Boswellia Serrata", scientific: "Boswellia serrata", category: "Cápsula (Extrato)",
+                benefits: "Popularmente usada na medicina Ayurvédica. Possui ácidos boswélicos com potente ação anti-inflamatória, especialmente para articulações.",
+                preparation: "Uso Interno: Geralmente usada em extrato padronizado (cápsulas). Siga a dosagem indicada pelo fabricante ou profissional.",
+                indications: "Artrite, Dores nas Articulações, Inflamações Crônicas.",
+                image: "https://via.placeholder.com/400x250?text=Boswellia",
+                reference: "Meta-análise sobre a eficácia da Boswellia serrata na osteoartrite (2021)."
+            },
+            {
+                id: 5, name: "Pinheiro Branco", scientific: "Pinus strobus", category: "Xarope",
+                benefits: "Rico em óleos essenciais com propriedades expectorantes e descongestionantes, sendo tradicionalmente usado para problemas respiratórios.",
+                preparation: "Xarope: Misture brotos frescos com açúcar mascavo ou mel e deixe em infusão solar por 2-3 semanas, coando depois.",
+                indications: "Tosse, Bronquite, Sinusite, Expectorante.",
+                image: "https://via.placeholder.com/400x250?text=Pinheiro+Branco",
+                reference: "Uso tradicional de Pinus spp. em fitoterapia respiratória."
+            },
+            {
+                id: 6, name: "Alecrim", scientific: "Salvia rosmarinus", category: "Chá/Infusão",
+                benefits: "Estimulante da memória e da circulação, além de ter ação antioxidante. Ajuda na digestão e no combate à fadiga mental.",
+                preparation: "Infusão: Adicione 1 colher de chá de folhas secas em água quente. Abafe por 10 minutos. Beba após as refeições para digestão.",
+                indications: "Fadiga Mental, Má Circulação, Tônico Digestivo.",
+                image: "https://via.placeholder.com/400x250?text=Alecrim",
+                reference: "Efeitos do Rosmarinus officinalis na função cognitiva (2018)."
+            },
+            {
+                id: 7, name: "Hortelã", scientific: "Mentha piperita", category: "Chá/Infusão",
+                benefits: "Excelente para a saúde digestiva, aliviando gases, inchaço e indigestão. Possui efeito refrescante e relaxante muscular.",
+                preparation: "Chá: Coloque algumas folhas frescas em água quente e deixe em infusão. Consuma para aliviar desconforto intestinal.",
+                indications: "Síndrome do Intestino Irritável, Náuseas, Má Digestão.",
+                image: "https://via.placeholder.com/400x250?text=Hortela",
+                reference: "Propriedades antiespasmódicas da Mentha piperita (2019)."
+            },
+            {
+                id: 8, name: "Alho", scientific: "Allium sativum", category: "Xarope",
+                benefits: "Fonte de alicina, é um antibiótico natural, expectorante, e excelente para a saúde cardiovascular e imunidade.",
+                preparation: "Xarope: Triture 5 dentes de alho em 1 xícara de mel puro. Consuma 1 colher de chá 3 vezes ao dia (se não for diabético).",
+                indications: "Gripes, Resfriados, Tosse, Suporte Cardíaco.",
+                image: "https://via.placeholder.com/400x250?text=Alho",
+                reference: "Estudo sobre os efeitos do Allium sativum no sistema cardiovascular (2017)."
+            },
+            {
+                id: 9, name: "Gengibre", scientific: "Zingiber officinale", category: "Tintura/Xarope",
+                benefits: "Conhecido por suas propriedades anti-inflamatórias e antieméticas (combate náuseas e vômitos). Estimula a circulação.",
+                preparation: "Tintura: Use 20g de rizoma fresco ralado em 100ml de álcool 70%. Use 20 gotas diluídas 2x ao dia.",
+                indications: "Náuseas, Dores Musculares, Anti-inflamatório.",
+                image: "https://via.placeholder.com/400x250?text=Gengibre",
+                reference: "Revisão sobre a eficácia do Zingiber officinale na náusea e vômito (2022)."
+            },
+            {
+                id: 10, name: "Erva-doce", scientific: "Pimpinella anisum", category: "Infusão",
+                benefits: "Possui ação carminativa (ajuda a expelir gases) e antiespasmódica, sendo muito usada para cólicas e desconfortos digestivos em bebês e adultos.",
+                preparation: "Infusão: Esmague levemente 1 colher de chá de sementes e adicione água quente. Deixe em infusão por 10 minutos.",
+                indications: "Cólicas, Gases, Indigestão.",
+                image: "https://via.placeholder.com/400x250?text=Erva-doce",
+                reference: "Estudo sobre o uso de Pimpinella anisum em distúrbios gastrointestinais pediátricos."
+            },
+        ];
+
+        // 2. VARIÁVEIS DE CONTROLE E ELEMENTOS DOM
+        const appContent = document.getElementById('app-content');
+        const mainMenu = document.getElementById('main-menu');
+        const backButton = document.getElementById('back-button');
+        const headerTitle = document.getElementById('header-title');
+
+        // Estado do aplicativo (tela atual)
+        let currentState = 'home';
+        let favorites = JSON.parse(localStorage.getItem('favErvas')) || [];
+
+        // 3. LÓGICA DE NAVEGAÇÃO
+        function navigate(state, data = null) {
+            currentState = state;
+            appContent.innerHTML = ''; // Limpa o conteúdo da tela
+            backButton.style.display = (state === 'home') ? 'none' : 'block';
+            
+            // Seta o título do header (topo da página)
+            let titleMap = {
+                'home': 'Ervas de Deus que Cura',
+                'search': 'Pesquisar por Enfermidade',
+                'donation': 'Doação via Pix',
+                'about': 'Sobre o App',
+                'favorites': 'Minhas Receitas Favoritas',
+                'category': data,
+                'plantDetail': data ? data.name : 'Detalhe da Planta'
+            };
+            headerTitle.textContent = titleMap[state] || titleMap['home'];
+
+            switch (state) {
+                case 'home': renderHomePage(); break;
+                case 'category': renderCategoryPage(data); break;
+                case 'plantDetail': renderPlantDetail(data); break;
+                case 'search': renderSearchPage(); break;
+                case 'donation': renderDonationPage(); break;
+                case 'about': renderAboutPage(); break;
+                case 'favorites': renderFavoritesPage(); break;
+            }
+        }
+
+        // 4. RENDERS DE TELA
+        function renderHomePage() {
+            // Renderiza as opções de menu (incluindo Favoritos)
+            const menuItems = [
+                { title: "Tinturas", category: "Tintura", icon: '🧪' },
+                { title: "Chás", category: "Chá", icon: '🍵' },
+                { title: "Infusões", category: "Infusão", icon: '🌿' },
+                { title: "Xaropes", category: "Xarope", icon: '🍯' },
+                { title: "Pesquisa", category: "search", icon: '🔍' },
+                { title: "Favoritos", category: "favorites", icon: '⭐' },
+                { title: "Doação", category: "donation", icon: '🧡' },
+                { title: "Sobre o App", category: "about", icon: 'ℹ️' },
+            ];
+
+            appContent.innerHTML = `
+                <h2 class="section-title">Bem-vindo(a)</h2>
+                <p>Educação sobre o uso terapêutico de plantas medicinais, com receitas naturais e informações confiáveis.</p>
+                <h2 class="section-title">Navegue por Categoria</h2>
+                <div id="main-menu" class="menu-grid">
+                    ${menuItems.map(item => `
+                        <div class="menu-item" onclick="handleMenuClick('${item.category}')">
+                            <span class="menu-item-icon">${item.icon}</span>
+                            <span>${item.title}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderCategoryPage(category) {
+            // CORREÇÃO: Usa includes() para pegar plantas que têm categorias múltiplas (ex: Chá/Infusão ou Tintura/Xarope)
+            const filteredPlants = plantData.filter(p => p.category.includes(category));
+            
+            appContent.innerHTML = `
+                <p>Receitas disponíveis na categoria **${category}**:</p>
+                <ul class="plant-list">
+                    ${filteredPlants.map(p => `
+                        <li onclick="navigate('plantDetail', ${JSON.stringify(p).replace(/"/g, '&quot;')})">
+                            ${p.name} 
+                        </li>
+                    `).join('')}
+                </ul>
+                <p style="margin-top: 20px;">Clique no nome da planta para ver os detalhes e a receita.</p>
+            `;
+        }
+
+        function renderPlantDetail(plant) {
+            const isFavorite = favorites.some(favId => favId === plant.id);
+            
+            appContent.innerHTML = `
+                <div class="plant-detail">
+                    <img src="${plant.image}" alt="Imagem de ${plant.name}">
+                    <p>Nome Científico: <em>${plant.scientific}</em></p>
+                    <p>Categoria: **${plant.category}**</p>
+
+                    <div class="action-buttons">
+                        <button class="action-button favorite-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(${plant.id})">
+                            <span id="fav-icon">${isFavorite ? '❤️' : '🤍'}</span> Favoritar
+                        </button>
+                        <button class="action-button pdf-btn" onclick="saveAsPdf('${plant.name}')">
+                            ⬇️ Salvar como PDF
+                        </button>
+                    </div>
+
+                    <h3>Descrição e Benefícios</h3>
+                    <p>${plant.benefits}</p>
+
+                    <h3>Modo de Preparo</h3>
+                    <div class="disclaimer-box">
+                        <p>${plant.preparation}</p>
+                    </div>
+
+                    <h3>Indicações Terapêuticas</h3>
+                    <p>**${plant.indications}**</p>
+
+                    <h3>Referência Científica (Resumida)</h3>
+                    <p><em>${plant.reference}</em></p>
+                </div>
+            `;
+        }
+
+        function renderSearchPage() {
+            appContent.innerHTML = `
+                <p>Digite a enfermidade que você gostaria de tratar com ervas naturais:</p>
+                <input type="text" id="search-input" placeholder="Ex: Dor de cabeça, Gripe, Ansiedade...">
+                <button class="search-btn action-button" onclick="performGoogleSearch()">Buscar no Google</button>
+                <p style="margin-top: 20px;">**O campo de busca não busca internamente no app.** Ele abre uma nova aba no Google com os termos de pesquisa que você solicitou.</p>
+            `;
+        }
+
+        function renderDonationPage() {
+            const pixKey = '5b638ec1-6848-40c6-8c98-e7ab351925ce';
+            appContent.innerHTML = `
+                <div class="donation-box">
+                    <h3>Ajude o Projeto!</h3>
+                    <p>Ajude esse projeto com R$1 ou qualquer valor para levar conhecimento natural ao mundo.</p>
+                    <p>Chave Pix (Aleatória):</p>
+                    <div class="pix-key">${pixKey}</div>
+                    <button class="action-button pdf-btn" onclick="copyToClipboard('${pixKey}', this)">Copiar Chave</button>
+                    <p style="margin-top: 20px;">Seu apoio garante a manutenção e atualização deste aplicativo.</p>
+                </div>
+            `;
+        }
+
+        function renderAboutPage() {
+            appContent.innerHTML = `
+                <h3>Sobre a Aplicação</h3>
+                <p>Versão 1.0.0 (Web App PWA)</p>
+                
+                <h3>Direitos Autorais</h3>
+                <p>Desenvolvimento e Conteúdo (Direitos Autorais): **Lindaerson Araújo**</p>
+                
+                <div class="disclaimer-box">
+                    <p>⚠️ **Aviso Importante:** Este app é estritamente educativo e informativo. As informações sobre plantas medicinais **não substituem o diagnóstico, o tratamento ou o acompanhamento de um profissional de saúde qualificado (médico, nutricionista, fitoterapeuta)**. Utilize as receitas com responsabilidade e, em caso de dúvida ou condição médica, procure ajuda profissional.</p>
+                </div>
+            `;
+        }
+
+        function renderFavoritesPage() {
+            const favPlants = plantData.filter(p => favorites.includes(p.id));
+
+            if (favPlants.length === 0) {
+                appContent.innerHTML = `<p>Você ainda não favoritou nenhuma receita. Use o botão **❤️ Favoritar** nas telas de detalhes!</p>`;
+                return;
+            }
+
+            appContent.innerHTML = `
+                <p>Suas receitas salvas:</p>
+                <ul class="plant-list">
+                    ${favPlants.map(p => `
+                        <li onclick="navigate('plantDetail', ${JSON.stringify(p).replace(/"/g, '&quot;')})">
+                            ${p.name} (${p.scientific}) - **${p.category}**
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+        }
+
+        // 5. FUNÇÕES DE UTILIDADE E INTERAÇÃO
+        function handleMenuClick(category) {
+            if (category === 'search' || category === 'donation' || category === 'about' || category === 'favorites') {
+                navigate(category);
+            } else {
+                navigate('category', category);
+            }
+        }
+
+        function performGoogleSearch() {
+            const query = document.getElementById('search-input').value;
+            if (query) {
+                // Abre nova aba com a pesquisa no Google
+                window.open(`https://www.google.com/search?q=Ervas+naturais+para+${encodeURIComponent(query)}`, '_blank');
+            } else {
+                alert('Por favor, digite a enfermidade para pesquisar.');
+            }
+        }
+
+        function toggleFavorite(plantId) {
+            const index = favorites.indexOf(plantId);
+            if (index > -1) {
+                favorites.splice(index, 1);
+            } else {
+                favorites.push(plantId);
+            }
+            
+            localStorage.setItem('favErvas', JSON.stringify(favorites)); 
+            
+            // Re-renderiza o detalhe da planta para atualizar o ícone
+            const plant = plantData.find(p => p.id === plantId);
+            if (plant) {
+                renderPlantDetail(plant);
+            }
+            
+            alert(`Receita ${index > -1 ? 'removida de' : 'adicionada a'} Favoritos!`);
+        }
+
+        function saveAsPdf(plantName) {
+            alert(`Funcionalidade "Salvar ${plantName} como PDF" ativada. Use a função de impressão do navegador (Ctrl+P ou Cmd+P).`);
+        }
+
+        function copyToClipboard(text, button) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Chave Copiada! ✅';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 1500);
+            }).catch(err => {
+                alert('Erro ao copiar a chave Pix.');
+            });
+        }
+
+        // 6. LISTENERS E INICIALIZAÇÃO
+        backButton.addEventListener('click', () => {
+            navigate('home');
+        });
+
+        // Inicia o app na tela Home
+        navigate('home');
+
+        /* FIM DO JAVASCRIPT CORRIGIDO */
+    </script>
+</body>
+</html>
